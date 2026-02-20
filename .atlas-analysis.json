@@ -1,0 +1,80 @@
+{
+  "projectType": "general",
+  "projectName": "nvim-luffy",
+  "projectDescription": "A modern Neovim configuration with LSP, fuzzy finding, git integration, and a One Piece themed dashboard",
+  "theme": "mint",
+  "primaryColor": "#7b9e6d",
+  "lightColor": "#a8c99c",
+  "darkColor": "#5a7a4f",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": [
+          "introduction",
+          "installation",
+          "quickstart"
+        ]
+      },
+      {
+        "group": "Configuration",
+        "pages": [
+          "configuration/overview",
+          "configuration/options",
+          "configuration/keymaps",
+          "configuration/autocommands"
+        ]
+      },
+      {
+        "group": "Plugins",
+        "pages": [
+          "plugins/overview",
+          "plugins/editor",
+          "plugins/navigation",
+          "plugins/git",
+          "plugins/lsp",
+          "plugins/completion",
+          "plugins/ui"
+        ]
+      },
+      {
+        "group": "Customization",
+        "pages": [
+          "customization/adding-plugins",
+          "customization/themes",
+          "customization/extending"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "LSP support with Mason for automatic language server installation",
+    "Fuzzy finding with Telescope for files, text, and more",
+    "Fast navigation with Harpoon for frequently accessed files",
+    "Git integration with Neogit and Diffview",
+    "Smart autocompletion with nvim-cmp and snippets",
+    "File explorer with nvim-tree",
+    "Syntax highlighting with Treesitter",
+    "Custom One Piece themed dashboard with alpha-nvim"
+  ],
+  "publicApiSurface": [
+    "Core options (lua/leyland/core/options.lua)",
+    "Core keymaps (lua/leyland/core/keymaps.lua)",
+    "Core autocommands (lua/leyland/core/autocommands.lua)",
+    "Plugin: alpha-nvim (dashboard)",
+    "Plugin: telescope.nvim (fuzzy finder)",
+    "Plugin: harpoon (navigation)",
+    "Plugin: nvim-tree (file explorer)",
+    "Plugin: neogit (git interface)",
+    "Plugin: diffview.nvim (git diff viewer)",
+    "Plugin: nvim-cmp (autocompletion)",
+    "Plugin: nvim-lspconfig (LSP client)",
+    "Plugin: mason.nvim (LSP installer)",
+    "Plugin: nvim-treesitter (syntax highlighting)",
+    "Plugin: conform.nvim (formatting)",
+    "Plugin: flash.nvim (enhanced motion)",
+    "Plugin: trouble.nvim (diagnostics)",
+    "Plugin: snacks.nvim (UI enhancements)",
+    "Plugin: nvim-autopairs (auto-close brackets)"
+  ]
+}
