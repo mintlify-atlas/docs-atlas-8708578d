@@ -1,0 +1,326 @@
+---
+title: UI & Appearance
+description: Beautiful interface with custom dashboard, multiple colorschemes, smooth scrolling, and diagnostic UI
+---
+
+Customize nvim-luffy's appearance and user interface.
+
+## alpha-nvim Dashboard
+
+Greets you with a custom Luffy ASCII art dashboard when opening Neovim.
+
+### Dashboard Features
+
+```lua
+dashboard.section.header.val = {
+  -- Luffy ASCII art (35+ lines)
+}
+
+dashboard.section.buttons.val = {
+  dashboard.button("f", "  Find file", ":Telescope find_files <CR>"),
+  dashboard.button("r", "  Recent files", ":Telescope oldfiles <CR>"),
+  dashboard.button("q", "  Quit", ":qa<CR>"),
+}
+
+dashboard.section.footer.val = {
+  "",
+  '"Maybe the One Piece was the commits you made along the way."',
+  "",
+}
+```
+
+### Quick Actions
+
+From the dashboard:
+- Press `f` to find files with Telescope
+- Press `r` to view recent files
+- Press `q` to quit Neovim
+
+<Note>
+  The dashboard appears when you open Neovim without a file argument.
+</Note>
+
+## Colorschemes
+
+nvim-luffy includes six colorschemes. The default is **bamboo**.
+
+### Available Themes
+
+<Tabs>
+  <Tab title="bamboo (default)">
+    **Repository:** ribru17/bamboo.nvim
+    
+    Warm, nature-inspired theme with excellent contrast.
+    
+    ```lua
+    vim.cmd.colorscheme("bamboo")
+    ```
+  </Tab>
+  
+  <Tab title="catppuccin">
+    **Repository:** catppuccin/nvim
+    
+    Soothing pastel theme with multiple flavors (mocha, macchiato, frappe, latte).
+    
+    ```lua
+    vim.cmd.colorscheme("catppuccin")
+    ```
+  </Tab>
+  
+  <Tab title="tokyonight">
+    **Repository:** folke/tokyonight.nvim
+    
+    Clean, dark theme inspired by Tokyo's night sky.
+    
+    ```lua
+    vim.cmd.colorscheme("tokyonight")
+    ```
+  </Tab>
+  
+  <Tab title="modus-themes">
+    **Repository:** miikanissi/modus-themes.nvim
+    
+    Highly accessible themes with excellent contrast ratios.
+    
+    ```lua
+    vim.cmd.colorscheme("modus")
+    ```
+  </Tab>
+  
+  <Tab title="onedark">
+    **Repository:** navarasu/onedark.nvim
+    
+    Atom's iconic One Dark theme with multiple variants.
+    
+    ```lua
+    vim.cmd.colorscheme("onedark")
+    ```
+  </Tab>
+  
+  <Tab title="rose-pine">
+    **Repository:** rose-pine/neovim
+    
+    Soho vibes with low-contrast colors.
+    
+    ```lua
+    vim.cmd.colorscheme("rose-pine")
+    ```
+  </Tab>
+</Tabs>
+
+### Changing Themes
+
+To change the default theme, edit `lua/leyland/plugins/colorscheme.lua`:
+
+```lua
+{
+  "rose-pine/neovim",
+  name = "rose-pine",
+  priority = 1000,
+  config = function()
+    -- Change this line to your preferred theme
+    vim.cmd.colorscheme("bamboo")
+  end,
+}
+```
+
+Replace `"bamboo"` with any of: `catppuccin`, `tokyonight`, `modus`, `onedark`, or `rose-pine`.
+
+### Theme Configuration
+
+All colorscheme plugins are installed with high priority:
+
+```lua
+priority = 1000
+```
+
+This ensures themes load before other plugins to prevent visual glitches.
+
+## snacks.nvim
+
+Provides smooth scrolling animations for a polished feel.
+
+### Configuration
+
+```lua
+return {
+  "folke/snacks.nvim",
+  priority = 1000,
+  lazy = false,
+  opts = {
+    scroll = {
+      enabled = true,
+      animate = {
+        duration = { step = 10, total = 100 },
+        easing = "linear",
+      },
+    },
+  },
+}
+```
+
+### Features
+
+- **Smooth scrolling** - Animated page movement with `<C-u>`, `<C-d>`, `<C-f>`, `<C-b>`
+- **Fast animation** - 100ms total duration for responsiveness
+- **Linear easing** - Consistent scroll speed
+
+<Note>
+  snacks.nvim is loaded at startup (`lazy = false`) to ensure smooth scrolling is always available.
+</Note>
+
+## trouble.nvim
+
+Beautiful diagnostics, references, and quickfix list.
+
+### Keybinding
+
+| Key | Action |
+|-----|--------|
+| `<leader>xx` | Toggle Trouble diagnostics panel |
+
+### Features
+
+- **Diagnostics view** - All LSP errors, warnings, and hints
+- **Pretty formatting** - Icons and colors for each diagnostic type
+- **Quick navigation** - Jump to problems with `<CR>`
+- **Filter by severity** - Show only errors, warnings, etc.
+
+### Usage
+
+<Steps>
+  <Step title="Open Trouble">
+    Press `<leader>xx` to open the diagnostics panel
+  </Step>
+  
+  <Step title="Review problems">
+    See all diagnostics across your project
+  </Step>
+  
+  <Step title="Jump to issue">
+    Navigate to a diagnostic and press `<CR>` to jump to it
+  </Step>
+  
+  <Step title="Close">
+    Press `<leader>xx` again or `q` to close
+  </Step>
+</Steps>
+
+### Inside Trouble
+
+| Key | Action |
+|-----|--------|
+| `<CR>` | Jump to diagnostic location |
+| `o` | Jump to location but keep Trouble open |
+| `q` | Close Trouble |
+| `?` | Show help |
+
+## todo-comments.nvim
+
+Highlights and searches for TODO comments in your code.
+
+### Highlighted Keywords
+
+- `TODO:` - Tasks to complete
+- `HACK:` - Temporary workarounds
+- `WARN:` - Important warnings
+- `PERF:` - Performance considerations
+- `NOTE:` - Notable information
+- `FIX:` / `FIXME:` - Things to fix
+
+### Finding TODOs
+
+Integrated with Telescope:
+
+```lua
+keymap.set("n", "<leader>ft", "<cmd>TodoTelescope<cr>", { desc = "Find todos" })
+```
+
+Press `<leader>ft` to search all TODO comments across your project.
+
+### Example
+
+```lua
+-- TODO: Refactor this function
+function messy_code()
+  -- HACK: This is a temporary fix
+  -- PERF: This could be optimized
+  -- FIX: Handle edge case
+end
+```
+
+All these comments will be highlighted with distinct colors and searchable with `<leader>ft`.
+
+## UI Customization Tips
+
+<Accordion title="Change dashboard quote">
+  Edit `lua/leyland/plugins/alpha.lua`:
+  
+  ```lua
+  dashboard.section.footer.val = {
+    "",
+    '"Your custom quote here"',
+    "",
+  }
+  ```
+</Accordion>
+
+<Accordion title="Add dashboard buttons">
+  Edit `lua/leyland/plugins/alpha.lua`:
+  
+  ```lua
+  dashboard.section.buttons.val = {
+    dashboard.button("f", "  Find file", ":Telescope find_files <CR>"),
+    dashboard.button("r", "  Recent files", ":Telescope oldfiles <CR>"),
+    dashboard.button("n", "  New file", ":ene <BAR> startinsert <CR>"),
+    dashboard.button("q", "  Quit", ":qa<CR>"),
+  }
+  ```
+</Accordion>
+
+<Accordion title="Configure colorscheme variants">
+  Some themes have variants. For example, onedark:
+  
+  ```lua
+  {
+    "navarasu/onedark.nvim",
+    priority = 1000,
+    config = function()
+      require("onedark").setup({
+        style = "deep", -- dark, darker, cool, deep, warm, warmer
+      })
+      require("onedark").load()
+    end,
+  }
+  ```
+</Accordion>
+
+<Accordion title="Adjust scroll speed">
+  Edit `lua/leyland/plugins/snacks.lua`:
+  
+  ```lua
+  opts = {
+    scroll = {
+      enabled = true,
+      animate = {
+        duration = { step = 10, total = 150 }, -- Slower: increase total
+        easing = "linear",
+      },
+    },
+  }
+  ```
+</Accordion>
+
+## Diagnostic Icons
+
+LSP diagnostics use these icons (configured elsewhere in your setup):
+
+- ✖ Error
+- ⚠ Warning
+- ℹ Info  
+- ⚐ Hint
+
+You'll see these in:
+- The sign column (left gutter)
+- Trouble diagnostics panel
+- Floating diagnostic windows

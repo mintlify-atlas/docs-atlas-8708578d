@@ -1,0 +1,239 @@
+---
+title: Adding plugins
+description: Learn how to add new plugins to nvim-luffy using lazy.nvim
+---
+
+nvim-luffy uses [lazy.nvim](https://github.com/folke/lazy.nvim) as its plugin manager. All plugins are automatically loaded from the `lua/leyland/plugins/` directory, making it easy to organize and manage your plugins.
+
+## Plugin directory structure
+
+Plugins are organized in the following structure:
+
+```
+lua/leyland/plugins/
+├── init.lua              # Core dependencies
+├── colorscheme.lua       # Theme plugins
+├── telescope.lua         # Fuzzy finder
+├── harpoon.lua          # File navigation
+├── treesitter.lua       # Syntax highlighting
+├── nvim-tree.lua        # File explorer
+├── nvim-cmp.lua         # Autocompletion
+└── lsp/                 # LSP configurations
+    ├── lsp.lua
+    └── mason.lua
+```
+
+Each file in the `plugins` directory returns a table containing one or more plugin specifications.
+
+## Understanding the lazy.nvim plugin spec
+
+A plugin spec is a Lua table that defines a plugin and its configuration. Here are the key fields:
+
+- **First element**: The plugin's GitHub repo (e.g., `"nvim-telescope/telescope.nvim"`)
+- `dependencies`: Other plugins required by this plugin
+- `lazy`: When to load the plugin (default: `true`)
+- `event`: Load on specific events (e.g., `"VimEnter"`, `"BufReadPre"`)
+- `keys`: Load when specific keys are pressed
+- `cmd`: Load when a command is executed
+- `config`: Function to run after the plugin loads
+- `opts`: Options table passed to the plugin's `setup()` function
+- `branch`: Specific git branch to use
+- `priority`: Load order (higher = earlier)
+
+## Adding a new plugin
+
+<Steps>
+  <Step title="Create a new plugin file">
+    Create a new file in `lua/leyland/plugins/` with a descriptive name. For example, to add a Git plugin:
+
+    ```bash
+    touch lua/leyland/plugins/gitsigns.lua
+    ```
+  </Step>
+
+  <Step title="Define the plugin spec">
+    Open the file and return a table with the plugin specification:
+
+    ```lua lua/leyland/plugins/gitsigns.lua
+    return {
+      "lewis6991/gitsigns.nvim",
+      event = "BufReadPre",
+      opts = {
+        signs = {
+          add = { text = "+" },
+          change = { text = "~" },
+          delete = { text = "_" },
+        },
+      },
+    }
+    ```
+
+    The plugin will be automatically discovered and loaded by lazy.nvim.
+  </Step>
+
+  <Step title="Restart Neovim">
+    Close and reopen Neovim. Lazy.nvim will automatically install the new plugin on startup.
+
+    You can also manually trigger the install with:
+    ```
+    :Lazy sync
+    ```
+  </Step>
+
+  <Step title="Verify installation">
+    Check that your plugin is installed and working:
+    ```
+    :Lazy
+    ```
+
+    This opens the lazy.nvim dashboard where you can see all installed plugins.
+  </Step>
+</Steps>
+
+## Real examples from the config
+
+### Simple plugin with dependencies
+
+The Telescope plugin shows how to specify dependencies and configuration:
+
+```lua lua/leyland/plugins/telescope.lua
+return {
+  "nvim-telescope/telescope.nvim",
+  branch = "0.1.x",
+  dependencies = {
+    "nvim-lua/plenary.nvim",
+    { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
+    "nvim-tree/nvim-web-devicons",
+    "folke/todo-comments.nvim",
+  },
+  config = function()
+    local telescope = require("telescope")
+    telescope.setup({
+      -- configuration here
+    })
+    
+    -- Load extensions
+    telescope.load_extension("fzf")
+    
+    -- Set keymaps
+    local keymap = vim.keymap
+    keymap.set("n", "<leader><leader>", "<cmd>Telescope find_files<cr>")
+  end,
+}
+```
+
+### Plugin with lazy loading on keys
+
+Harpoon demonstrates lazy loading with keybindings:
+
+```lua lua/leyland/plugins/harpoon.lua
+return {
+  "ThePrimeagen/harpoon",
+  branch = "harpoon2",
+  opts = {
+    menu = {
+      width = vim.api.nvim_win_get_width(0) - 4,
+    },
+    settings = {
+      save_on_toggle = true,
+    },
+  },
+  keys = function()
+    local keys = {
+      {
+        "<leader>H",
+        function()
+          require("harpoon"):list():add()
+        end,
+        desc = "Harpoon File",
+      },
+      {
+        "<leader>h",
+        function()
+          local harpoon = require("harpoon")
+          harpoon.ui:toggle_quick_menu(harpoon:list())
+        end,
+        desc = "Harpoon Quick Menu",
+      },
+    }
+    return keys
+  end,
+}
+```
+
+### Plugin with event-based loading
+
+The Alpha dashboard loads on Vim startup:
+
+```lua lua/leyland/plugins/alpha.lua
+return {
+  "goolord/alpha-nvim",
+  event = "VimEnter",
+  config = function()
+    local alpha = require("alpha")
+    local dashboard = require("alpha.themes.dashboard")
+    
+    dashboard.section.buttons.val = {
+      dashboard.button("f", "  Find file", ":Telescope find_files <CR>"),
+      dashboard.button("r", "  Recent files", ":Telescope oldfiles <CR>"),
+      dashboard.button("q", "  Quit", ":qa<CR>"),
+    }
+    
+    alpha.setup(dashboard.opts)
+  end,
+}
+```
+
+### Multiple plugins in one file
+
+You can also return multiple plugin specs in a single file:
+
+```lua lua/leyland/plugins/init.lua
+return {
+  "nvim-lua/plenary.nvim",
+  "christoomey/vim-tmux-navigator",
+}
+```
+
+## How plugins are auto-loaded
+
+The `lua/leyland/lazy.lua` file configures lazy.nvim to import all plugins:
+
+```lua lua/leyland/lazy.lua
+require("lazy").setup({
+  { import = "leyland.plugins" },
+  { import = "leyland.plugins.lsp" }
+}, {
+  checker = {
+    enabled = true,
+    notify = false,
+  },
+  change_detection = {
+    notify = false,
+  },
+})
+```
+
+Any Lua file in the `leyland.plugins` directory (or subdirectories) that returns a plugin spec will be automatically loaded.
+
+<Note>
+  You don't need to manually require your plugin files. Just create a file in the `lua/leyland/plugins/` directory and lazy.nvim will discover it automatically.
+</Note>
+
+## Tips for adding plugins
+
+<Tip>
+  **Use lazy loading**: Specify `event`, `keys`, or `cmd` to load plugins only when needed. This keeps Neovim fast.
+</Tip>
+
+<Tip>
+  **Group related plugins**: Create separate files for different functionality (LSP, UI, Git, etc.) to keep your config organized.
+</Tip>
+
+<Tip>
+  **Check the plugin's README**: Most plugins document their recommended lazy.nvim configuration in their GitHub repository.
+</Tip>
+
+<Warning>
+  Some plugins require external dependencies (like `fzf` or `ripgrep`). Check the plugin documentation for system requirements.
+</Warning>

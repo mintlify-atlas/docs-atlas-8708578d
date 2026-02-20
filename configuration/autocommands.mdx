@@ -1,0 +1,86 @@
+---
+title: Autocommands
+description: Automatic behaviors configured in nvim-luffy
+---
+
+## Overview
+
+Autocommands in nvim-luffy enhance your editing experience by automatically performing actions in response to events. These are defined in `lua/leyland/core/autocommands.lua`.
+
+## Highlight on yank
+
+When you yank (copy) text, nvim-luffy briefly highlights the yanked region to provide visual feedback.
+
+```lua
+local function augroup(name)
+	return vim.api.nvim_create_augroup("lazyvim_" .. name, { clear = true })
+end
+
+-- Highlight on yank
+vim.api.nvim_create_autocmd("TextYankPost", {
+	group = augroup("highlight_yank"),
+	callback = function()
+		(vim.hl or vim.highlight).on_yank()
+	end,
+})
+```
+
+### How it works
+
+- **Event**: `TextYankPost` - Triggered after text is yanked
+- **Action**: Briefly highlights the yanked text region
+- **Why it's useful**: Provides immediate visual feedback confirming what you yanked, especially helpful when yanking multiple lines or large text blocks
+
+<Tip>
+The highlight appears for a fraction of a second. If you miss it, just look for the text you yanked - it will flash briefly.
+</Tip>
+
+## Auto-clear search highlights
+
+Search highlights automatically clear when you move your cursor away from search results.
+
+```lua
+-- Automatically clear search highlights when cursor moves
+vim.api.nvim_create_autocmd("CursorMoved", {
+	group = vim.api.nvim_create_augroup("auto-hlsearch", { clear = true }),
+	callback = function()
+		if vim.v.hlsearch == 1 and vim.fn.searchcount().exact_match == 0 then
+			vim.schedule(function()
+				vim.cmd.nohlsearch()
+			end)
+		end
+	end,
+})
+```
+
+### How it works
+
+- **Event**: `CursorMoved` - Triggered whenever the cursor moves
+- **Condition**: Only clears highlights if search is active (`hlsearch == 1`) and cursor is not on a match (`exact_match == 0`)
+- **Action**: Clears search highlights using `:nohlsearch`
+- **Why it's useful**: Keeps your view clean without manually clearing highlights. Search highlights only show when you're actively on a match.
+
+<Info>
+This is smarter than a simple "clear on cursor move" - it only clears when you're not on a match, so you can navigate between search results without losing highlighting.
+</Info>
+
+## Benefits
+
+These autocommands improve your workflow by:
+
+1. **Reducing manual actions**: No need to manually clear search highlights with `:nohl`
+2. **Providing feedback**: Visual confirmation when yanking text
+3. **Keeping the view clean**: Highlights disappear when no longer relevant
+4. **Not getting in the way**: Smart conditions ensure they only activate when helpful
+
+## Customization
+
+You can modify these autocommands in `lua/leyland/core/autocommands.lua`. For example:
+
+- Adjust the yank highlight duration by configuring `vim.highlight.on_yank()` options
+- Add more autocommands for other events like `BufWritePre` for auto-formatting
+- Change the conditions for when search highlights clear
+
+<Note>
+The `augroup` helper function ensures autocommands are properly grouped and cleared when reloading configuration.
+</Note>

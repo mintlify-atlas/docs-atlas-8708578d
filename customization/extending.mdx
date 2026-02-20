@@ -1,0 +1,410 @@
+---
+title: Extending the config
+description: Learn how to customize and extend nvim-luffy with your own options, keymaps, and autocommands
+---
+
+The nvim-luffy configuration is structured to make customization straightforward. You can extend the config by modifying files in the `lua/leyland/core/` directory or by adjusting plugin configurations.
+
+## Configuration structure
+
+The core configuration is organized as follows:
+
+```
+lua/leyland/core/
+├── init.lua          # Loads all core modules
+├── options.lua       # Vim options and settings
+├── keymaps.lua       # Global keybindings
+└── autocommands.lua  # Automatic commands
+```
+
+## Adding custom options
+
+Vim options control the editor's behavior. They're configured in `lua/leyland/core/options.lua`.
+
+### Current options
+
+Here are some of the existing options:
+
+```lua lua/leyland/core/options.lua
+local opt = vim.opt
+
+opt.relativenumber = true
+opt.number = true
+opt.cmdheight = 0
+opt.laststatus = 0
+
+-- Tabs & indentation
+opt.tabstop = 2
+opt.shiftwidth = 2
+opt.expandtab = true
+opt.autoindent = true
+
+opt.wrap = false
+
+-- Search settings
+opt.ignorecase = true
+opt.smartcase = true
+
+opt.swapfile = false
+opt.background = "dark"
+opt.signcolumn = "yes"
+
+-- Clipboard
+opt.clipboard:append("unnamedplus")
+
+-- Split windows
+opt.splitright = true
+opt.splitbelow = true
+```
+
+### Adding your own options
+
+To add custom options, open `lua/leyland/core/options.lua` and add your settings:
+
+```lua
+-- Enable persistent undo
+opt.undofile = true
+opt.undodir = vim.fn.stdpath("data") .. "/undo"
+
+-- Scroll offset
+opt.scrolloff = 8
+opt.sidescrolloff = 8
+
+-- Show whitespace characters
+opt.list = true
+opt.listchars = { tab = "→ ", trail = "·", nbsp = "␣" }
+
+-- Enable mouse support
+opt.mouse = "a"
+
+-- Set updatetime for faster completion
+opt.updatetime = 250
+
+-- Disable backup files
+opt.backup = false
+opt.writebackup = false
+```
+
+<Tip>
+  Use `:help option-list` to see all available Vim options and their descriptions.
+</Tip>
+
+## Adding custom keymaps
+
+Keymaps are defined in `lua/leyland/core/keymaps.lua`. The leader key is set to space (`<Space>`).
+
+### Current keymaps
+
+```lua lua/leyland/core/keymaps.lua
+vim.g.mapleader = " "
+local keymap = vim.keymap
+
+-- Window management
+keymap.set("n", "<leader>|", "<C-w>v", { desc = "Split window vertically" })
+keymap.set("n", "<leader>sh", "<C-w>s", { desc = "Split window horizontally" })
+
+-- Buffer management
+keymap.set("n", "<leader>bd", "<cmd>bd<CR>", { desc = "Close buffer" })
+keymap.set("n", "<leader>ba", "<cmd>%bd<CR>", { desc = "Close all buffers" })
+```
+
+### Adding your own keymaps
+
+To add custom keybindings, add them to `lua/leyland/core/keymaps.lua`:
+
+```lua
+-- Better window navigation
+keymap.set("n", "<C-h>", "<C-w>h", { desc = "Move to left window" })
+keymap.set("n", "<C-j>", "<C-w>j", { desc = "Move to bottom window" })
+keymap.set("n", "<C-k>", "<C-w>k", { desc = "Move to top window" })
+keymap.set("n", "<C-l>", "<C-w>l", { desc = "Move to right window" })
+
+-- Resize windows with arrows
+keymap.set("n", "<C-Up>", ":resize +2<CR>", { desc = "Increase window height" })
+keymap.set("n", "<C-Down>", ":resize -2<CR>", { desc = "Decrease window height" })
+keymap.set("n", "<C-Left>", ":vertical resize -2<CR>", { desc = "Decrease window width" })
+keymap.set("n", "<C-Right>", ":vertical resize +2<CR>", { desc = "Increase window width" })
+
+-- Better indenting
+keymap.set("v", "<", "<gv", { desc = "Indent left" })
+keymap.set("v", ">", ">gv", { desc = "Indent right" })
+
+-- Move text up and down
+keymap.set("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move line down" })
+keymap.set("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move line up" })
+
+-- Keep cursor centered when scrolling
+keymap.set("n", "<C-d>", "<C-d>zz", { desc = "Scroll down and center" })
+keymap.set("n", "<C-u>", "<C-u>zz", { desc = "Scroll up and center" })
+
+-- Save file
+keymap.set("n", "<leader>w", "<cmd>w<CR>", { desc = "Save file" })
+
+-- Quit
+keymap.set("n", "<leader>q", "<cmd>q<CR>", { desc = "Quit" })
+```
+
+### Keymap modes
+
+The first argument to `keymap.set()` specifies the mode:
+
+- `"n"` - Normal mode
+- `"i"` - Insert mode
+- `"v"` - Visual mode
+- `"x"` - Visual block mode
+- `"t"` - Terminal mode
+- `"c"` - Command mode
+- `{"n", "v"}` - Multiple modes
+
+<Note>
+  The `desc` field is optional but recommended. It provides a description that appears in tools like Telescope's keymap finder (`:Telescope keymaps`).
+</Note>
+
+## Adding custom autocommands
+
+Autocommands execute actions automatically in response to events. They're defined in `lua/leyland/core/autocommands.lua`.
+
+### Current autocommands
+
+```lua lua/leyland/core/autocommands.lua
+local function augroup(name)
+  return vim.api.nvim_create_augroup("lazyvim_" .. name, { clear = true })
+end
+
+-- Highlight on yank
+vim.api.nvim_create_autocmd("TextYankPost", {
+  group = augroup("highlight_yank"),
+  callback = function()
+    (vim.hl or vim.highlight).on_yank()
+  end,
+})
+
+-- Automatically clear search highlights when cursor moves
+vim.api.nvim_create_autocmd("CursorMoved", {
+  group = vim.api.nvim_create_augroup("auto-hlsearch", { clear = true }),
+  callback = function()
+    if vim.v.hlsearch == 1 and vim.fn.searchcount().exact_match == 0 then
+      vim.schedule(function()
+        vim.cmd.nohlsearch()
+      end)
+    end
+  end,
+})
+```
+
+### Adding your own autocommands
+
+Add custom autocommands to `lua/leyland/core/autocommands.lua`:
+
+```lua
+-- Auto-save on focus lost
+vim.api.nvim_create_autocmd("FocusLost", {
+  group = augroup("auto_save"),
+  pattern = "*",
+  command = "silent! wa",
+})
+
+-- Restore cursor position when opening a file
+vim.api.nvim_create_autocmd("BufReadPost", {
+  group = augroup("restore_cursor"),
+  callback = function()
+    local mark = vim.api.nvim_buf_get_mark(0, '"')
+    local lcount = vim.api.nvim_buf_line_count(0)
+    if mark[1] > 0 and mark[1] <= lcount then
+      pcall(vim.api.nvim_win_set_cursor, 0, mark)
+    end
+  end,
+})
+
+-- Close some filetypes with 'q'
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("close_with_q"),
+  pattern = {
+    "help",
+    "lspinfo",
+    "man",
+    "qf",
+    "query",
+  },
+  callback = function(event)
+    vim.bo[event.buf].buflisted = false
+    vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = event.buf })
+  end,
+})
+
+-- Disable autocomment on new line
+vim.api.nvim_create_autocmd("BufEnter", {
+  group = augroup("disable_autocomment"),
+  callback = function()
+    vim.opt.formatoptions:remove({ "c", "r", "o" })
+  end,
+})
+
+-- Auto-format on save for specific filetypes
+vim.api.nvim_create_autocmd("BufWritePre", {
+  group = augroup("format_on_save"),
+  pattern = { "*.lua", "*.js", "*.ts", "*.jsx", "*.tsx" },
+  callback = function()
+    vim.lsp.buf.format({ async = false })
+  end,
+})
+```
+
+<Tip>
+  Use `:help events` to see all available autocommand events.
+</Tip>
+
+## Modifying existing plugin configurations
+
+Each plugin has its own file in `lua/leyland/plugins/`. To customize a plugin:
+
+<Steps>
+  <Step title="Find the plugin file">
+    Plugin configurations are in `lua/leyland/plugins/`. For example:
+    - Telescope: `lua/leyland/plugins/telescope.lua`
+    - LSP: `lua/leyland/plugins/lsp/lsp.lua`
+    - Tree: `lua/leyland/plugins/nvim-tree.lua`
+  </Step>
+
+  <Step title="Modify the config function">
+    Most plugins have a `config` function where you can adjust settings. For example, to customize Telescope:
+
+    ```lua lua/leyland/plugins/telescope.lua
+    config = function()
+      local telescope = require("telescope")
+      local actions = require("telescope.actions")
+      
+      telescope.setup({
+        defaults = {
+          path_display = { "filename_first" },
+          layout_strategy = "horizontal",
+          layout_config = {
+            horizontal = {
+              preview_width = 0.55,
+              results_width = 0.8,
+            },
+          },
+          mappings = {
+            i = {
+              ["<C-k>"] = actions.move_selection_previous,
+              ["<C-j>"] = actions.move_selection_next,
+              ["<C-q>"] = actions.send_selected_to_qflist + actions.open_qflist,
+            },
+          },
+        },
+      })
+    end,
+    ```
+  </Step>
+
+  <Step title="Update plugin keymaps">
+    Many plugins set keymaps in their config. You can modify these:
+
+    ```lua
+    -- Add custom keymaps
+    local keymap = vim.keymap
+    keymap.set("n", "<leader>fb", "<cmd>Telescope buffers<cr>", 
+      { desc = "Find buffers" })
+    keymap.set("n", "<leader>fh", "<cmd>Telescope help_tags<cr>", 
+      { desc = "Find help" })
+    ```
+  </Step>
+</Steps>
+
+### Example: Customizing Harpoon
+
+The Harpoon plugin uses lazy loading with keys. To modify its keymaps:
+
+```lua lua/leyland/plugins/harpoon.lua
+return {
+  "ThePrimeagen/harpoon",
+  branch = "harpoon2",
+  opts = {
+    menu = {
+      width = vim.api.nvim_win_get_width(0) - 4,
+    },
+    settings = {
+      save_on_toggle = true,
+      sync_on_ui_close = true,  -- Add custom option
+    },
+  },
+  keys = function()
+    local keys = {
+      {
+        "<leader>a",  -- Changed from <leader>H
+        function()
+          require("harpoon"):list():add()
+        end,
+        desc = "Add file to Harpoon",
+      },
+      {
+        "<C-e>",  -- Changed from <leader>h
+        function()
+          local harpoon = require("harpoon")
+          harpoon.ui:toggle_quick_menu(harpoon:list())
+        end,
+        desc = "Toggle Harpoon menu",
+      },
+    }
+    return keys
+  end,
+}
+```
+
+## Best practices for customization
+
+<Tip>
+  **Start small**: Add one customization at a time and test it. This makes it easier to identify issues.
+</Tip>
+
+<Tip>
+  **Comment your changes**: Add comments explaining why you made a change. Your future self will thank you.
+</Tip>
+
+<Tip>
+  **Use descriptive names**: When creating keymaps and autocommands, use clear, descriptive names for groups and descriptions.
+</Tip>
+
+<Tip>
+  **Check plugin docs**: Before modifying a plugin config, check its GitHub README for recommended settings and available options.
+</Tip>
+
+<Warning>
+  Avoid modifying `lua/leyland/lazy.lua` unless necessary. This file handles the plugin manager setup and changes can cause loading issues.
+</Warning>
+
+## Creating plugin-specific keymaps
+
+Some plugins benefit from buffer-local keymaps that only work when that plugin's buffer is active:
+
+```lua
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("custom_mappings", { clear = true }),
+  pattern = "markdown",
+  callback = function()
+    local opts = { buffer = true }
+    vim.keymap.set("n", "<leader>mp", "<cmd>MarkdownPreview<cr>", 
+      { buffer = true, desc = "Preview Markdown" })
+  end,
+})
+```
+
+## Overriding LSP settings
+
+LSP configurations are in `lua/leyland/plugins/lsp/lsp.lua`. To add or modify LSP settings:
+
+```lua
+local on_attach = function(client, bufnr)
+  -- Your custom LSP keymaps and settings
+  local opts = { buffer = bufnr, remap = false }
+  
+  vim.keymap.set("n", "gd", function() vim.lsp.buf.definition() end, opts)
+  vim.keymap.set("n", "K", function() vim.lsp.buf.hover() end, opts)
+  vim.keymap.set("n", "<leader>ca", function() vim.lsp.buf.code_action() end, opts)
+  vim.keymap.set("n", "<leader>rn", function() vim.lsp.buf.rename() end, opts)
+end
+```
+
+<Note>
+  Changes to the core configuration (`lua/leyland/core/`) apply globally. Plugin-specific changes only affect that plugin.
+</Note>

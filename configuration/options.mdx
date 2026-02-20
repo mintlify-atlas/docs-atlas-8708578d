@@ -1,0 +1,132 @@
+---
+title: Options
+description: All editor options configured in nvim-luffy
+---
+
+## Overview
+
+Nvim-luffy configures Neovim's options through `lua/leyland/core/options.lua`. These settings control editor behavior, appearance, and functionality.
+
+## Display settings
+
+These options control how the editor looks and displays information.
+
+| Option | Value | Description |
+|--------|-------|-------------|
+| `relativenumber` | `true` | Show line numbers relative to cursor position for easier motion commands |
+| `number` | `true` | Show absolute line number for current line |
+| `cmdheight` | `0` | Hide command line when not in use for more screen space |
+| `laststatus` | `0` | Hide the statusline completely |
+| `winbar` | `"%f %h%m%r%=%l,%c %P"` | Show file name, help/modified/readonly flags, line/column, and percentage in window bar |
+| `wrap` | `false` | Disable line wrapping for long lines |
+| `signcolumn` | `"yes"` | Always show sign column to prevent text shifting |
+| `background` | `"dark"` | Set dark background for colorschemes |
+
+<Info>
+The configuration uses winbar instead of a traditional statusline for a cleaner look.
+</Info>
+
+## Tabs and indentation
+
+Consistent indentation settings for a 2-space coding style.
+
+| Option | Value | Description |
+|--------|-------|-------------|
+| `tabstop` | `2` | Display tabs as 2 spaces wide |
+| `shiftwidth` | `2` | Use 2 spaces for each indentation level |
+| `expandtab` | `true` | Convert tabs to spaces |
+| `autoindent` | `true` | Copy indent from current line when starting a new line |
+
+```lua
+-- tabs & indentation
+opt.tabstop = 2
+opt.shiftwidth = 2 -- 2 spaces for indent width
+opt.expandtab = true -- expand tab to spaces
+opt.autoindent = true -- copy indent of current line to new line
+-- :h autoindent for help
+```
+
+<Tip>
+Run `:h autoindent` in Neovim to learn more about how automatic indentation works.
+</Tip>
+
+## Search settings
+
+Smart search behavior that adapts to your query.
+
+| Option | Value | Description |
+|--------|-------|-------------|
+| `ignorecase` | `true` | Ignore case in search patterns by default |
+| `smartcase` | `true` | Override `ignorecase` when search pattern contains uppercase letters |
+
+```lua
+-- search settings
+opt.ignorecase = true -- case insensitive search
+opt.smartcase = true -- uses mixed case for case sensitive search
+```
+
+With these settings, searching for "hello" matches "Hello" and "HELLO", but searching for "Hello" only matches with that exact casing.
+
+## Clipboard
+
+Seamless integration with your system clipboard.
+
+| Option | Value | Description |
+|--------|-------|-------------|
+| `clipboard` | `"unnamedplus"` (appended) | Use system clipboard as default register for yank/paste |
+
+```lua
+-- clipboard
+opt.clipboard:append("unnamedplus") -- use system clipboard as default register
+```
+
+<Info>
+With this setting, you can yank text in Neovim and paste it in other applications, and vice versa.
+</Info>
+
+## Split windows
+
+Intuitive split window behavior.
+
+| Option | Value | Description |
+|--------|-------|-------------|
+| `splitright` | `true` | Open vertical splits to the right of current window |
+| `splitbelow` | `true` | Open horizontal splits below current window |
+
+```lua
+-- split windows
+opt.splitright = true -- split vertical window to the right
+opt.splitbelow = true -- split horizontal window to the bottom
+```
+
+## File management
+
+| Option | Value | Description |
+|--------|-------|-------------|
+| `swapfile` | `false` | Disable swap file creation for better performance |
+| `backspace` | `"indent,eol,start"` | Allow backspace over indentation, line breaks, and insert start position |
+
+<Note>
+Swap files are disabled for performance. Make sure to save your work frequently or use a plugin like auto-save.
+</Note>
+
+## LSP configuration
+
+Control Language Server Protocol logging verbosity.
+
+```lua
+-- LSP
+vim.lsp.set_log_level("error") -- Only show errors, not warnings
+```
+
+This reduces noise in LSP logs by only showing errors, not warnings.
+
+## Netrw
+
+The configuration sets netrw (Neovim's built-in file browser) to tree style:
+
+```lua
+vim.cmd("let g:netrw_liststyle = 3")
+```
+
+However, nvim-luffy uses nvim-tree as the primary file explorer, which provides a more feature-rich experience.

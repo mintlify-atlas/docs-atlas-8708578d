@@ -1,0 +1,207 @@
+---
+title: Installation
+description: Get nvim-luffy up and running on your system
+---
+
+# Install nvim-luffy
+
+Get your One Piece themed Neovim configuration running in just a few steps. This guide will walk you through installing nvim-luffy and its dependencies.
+
+## Prerequisites
+
+<Warning>
+nvim-luffy requires **Neovim 0.9 or higher**. Check your version with `nvim --version`.
+</Warning>
+
+Before installing nvim-luffy, make sure you have:
+
+- **Neovim 0.9+**: The configuration uses modern Lua APIs that require at least version 0.9
+- **Git**: Required to clone the repository and for lazy.nvim plugin management
+- **A Nerd Font**: Required for icons in the file explorer and completion menu (recommended: JetBrains Mono Nerd Font)
+- **ripgrep**: Required for Telescope's live grep functionality
+- **Node.js**: Required for many language servers
+
+<Tip>
+On macOS, install prerequisites with Homebrew:
+```bash
+brew install neovim ripgrep node
+```
+
+On Ubuntu/Debian:
+```bash
+sudo apt install neovim ripgrep nodejs npm
+```
+</Tip>
+
+## Installation steps
+
+<Steps>
+  <Step title="Backup existing configuration">
+    If you have an existing Neovim configuration, back it up first:
+
+    <Tabs>
+      <Tab title="Linux/macOS">
+        ```bash
+        mv ~/.config/nvim ~/.config/nvim.backup
+        mv ~/.local/share/nvim ~/.local/share/nvim.backup
+        ```
+      </Tab>
+      <Tab title="Windows (PowerShell)">
+        ```powershell
+        Move-Item $env:LOCALAPPDATA\nvim $env:LOCALAPPDATA\nvim.backup
+        Move-Item $env:LOCALAPPDATA\nvim-data $env:LOCALAPPDATA\nvim-data.backup
+        ```
+      </Tab>
+    </Tabs>
+
+    <Note>
+    This step is optional if you're installing Neovim for the first time.
+    </Note>
+  </Step>
+
+  <Step title="Clone the repository">
+    Clone nvim-luffy to your Neovim configuration directory:
+
+    <Tabs>
+      <Tab title="Linux/macOS">
+        ```bash
+        git clone https://github.com/yourusername/nvim-luffy.git ~/.config/nvim
+        ```
+      </Tab>
+      <Tab title="Windows (PowerShell)">
+        ```powershell
+        git clone https://github.com/yourusername/nvim-luffy.git $env:LOCALAPPDATA\nvim
+        ```
+      </Tab>
+    </Tabs>
+
+    <Info>
+    Replace `yourusername/nvim-luffy` with the actual repository path.
+    </Info>
+  </Step>
+
+  <Step title="Launch Neovim">
+    Open Neovim to trigger the automatic plugin installation:
+
+    ```bash
+    nvim
+    ```
+
+    When you first launch Neovim, lazy.nvim will automatically:
+    - Install itself if not already present
+    - Clone all configured plugins
+    - Run any build steps required by plugins
+
+    <Warning>
+    Don't close Neovim during the initial installation! Let lazy.nvim finish installing all plugins. This typically takes 1-2 minutes depending on your internet connection.
+    </Warning>
+
+    You'll see a lazy.nvim window showing installation progress. Once complete, you'll see the One Piece themed dashboard with Luffy's ASCII art.
+  </Step>
+
+  <Step title="Install language servers">
+    After plugins are installed, Mason will automatically install configured language servers in the background. You can check the status by opening Mason:
+
+    ```vim
+    :Mason
+    ```
+
+    The following will be automatically installed:
+    - **LSP servers**: ts_ls, html, cssls, tailwindcss, lua_ls, pyright, and more
+    - **Formatters**: prettier, stylua, black, isort
+    - **Linters**: eslint_d, pylint
+
+    <Tip>
+    You can close the Mason window once installation starts. It will continue in the background.
+    </Tip>
+  </Step>
+
+  <Step title="Verify installation">
+    Restart Neovim to ensure everything is loaded correctly:
+
+    ```bash
+    nvim
+    ```
+
+    You should see:
+    - The Luffy ASCII art dashboard
+    - The quote: "Maybe the One Piece was the commits we made along the way."
+    - Quick action buttons for finding files and recent files
+
+    Try opening a file to verify LSP is working:
+    ```bash
+    nvim test.ts
+    ```
+
+    Type some TypeScript code and verify you get autocompletion and syntax highlighting.
+  </Step>
+</Steps>
+
+## Configuration structure
+
+Once installed, your Neovim configuration will have this structure:
+
+```
+~/.config/nvim/
+├── init.lua                 # Entry point that loads all modules
+├── lazy-lock.json          # Plugin version lockfile
+└── lua/
+    └── leyland/
+        ├── core/            # Core Neovim settings
+        │   ├── init.lua
+        │   ├── options.lua  # Vim options (line numbers, tabs, etc.)
+        │   ├── keymaps.lua  # Global keybindings
+        │   └── autocommands.lua
+        ├── lazy.lua         # Lazy.nvim plugin manager setup
+        ├── lsp.lua          # LSP configuration
+        └── plugins/         # Individual plugin configurations
+            ├── init.lua
+            ├── alpha.lua    # Dashboard configuration
+            ├── telescope.lua
+            ├── harpoon.lua
+            ├── nvim-tree.lua
+            ├── nvim-cmp.lua
+            └── lsp/
+                ├── mason.lua
+                └── lsp.lua
+```
+
+## Troubleshooting
+
+### Plugins won't install
+
+If lazy.nvim fails to install plugins:
+
+1. Check your internet connection
+2. Verify Git is installed: `git --version`
+3. Try manually syncing plugins: Open Neovim and run `:Lazy sync`
+
+### LSP not working
+
+If language servers aren't providing completions:
+
+1. Check Mason installation status: `:Mason`
+2. Verify the language server for your file type is installed
+3. Check LSP status: `:LspInfo`
+4. Try manually installing a server: `:MasonInstall ts_ls`
+
+### Icons not showing
+
+If you see squares or missing icons:
+
+1. Install a Nerd Font from [nerdfonts.com](https://www.nerdfonts.com/)
+2. Configure your terminal to use the Nerd Font
+3. Restart your terminal
+
+### Telescope live grep not working
+
+If `<leader>/` doesn't work:
+
+1. Install ripgrep: 
+   - macOS: `brew install ripgrep`
+   - Ubuntu: `sudo apt install ripgrep`
+2. Verify installation: `rg --version`
+
+## Next steps
+
+Now that nvim-luffy is installed, head over to the [quickstart guide](/quickstart) to learn the essential keybindings and start being productive!

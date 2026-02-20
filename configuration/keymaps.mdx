@@ -1,0 +1,171 @@
+---
+title: Keymaps
+description: All keyboard shortcuts in nvim-luffy
+---
+
+## Leader key
+
+The leader key is set to **Space**:
+
+```lua
+vim.g.mapleader = " "
+```
+
+All keybindings below that use `<leader>` require pressing Space first.
+
+## Core keymaps
+
+These keymaps are defined in `lua/leyland/core/keymaps.lua`.
+
+### Window management
+
+| Keymap | Mode | Action | Description |
+|--------|------|--------|-------------|
+| `<leader>\|` | Normal | `<C-w>v` | Split window vertically |
+| `<leader>sh` | Normal | `<C-w>s` | Split window horizontally |
+
+```lua
+keymap.set("n", "<leader>|", "<C-w>v", { desc = "Split window vertically" })
+keymap.set("n", "<leader>sh", "<C-w>s", { desc = "Split window horizontally" })
+```
+
+### Buffer management
+
+| Keymap | Mode | Action | Description |
+|--------|------|--------|-------------|
+| `<leader>bd` | Normal | `:bd<CR>` | Close current buffer |
+| `<leader>ba` | Normal | `:%bd<CR>` | Close all buffers |
+
+```lua
+keymap.set("n", "<leader>bd", "<cmd>bd<CR>", { desc = "Close buffer" })
+keymap.set("n", "<leader>ba", "<cmd>%bd<CR>", { desc = "Close all buffers" })
+```
+
+<Note>
+Note that commented-out keymaps in the source (like `jk` for escape and `<leader>nh` for clearing highlights) are not active by default.
+</Note>
+
+## Plugin keymaps
+
+These keymaps are defined in their respective plugin configuration files.
+
+### Telescope (fuzzy finder)
+
+Defined in `lua/leyland/plugins/telescope.lua`:
+
+| Keymap | Mode | Action | Description |
+|--------|------|--------|-------------|
+| `<leader><leader>` | Normal | `:Telescope find_files` | Fuzzy find files in current directory |
+| `<leader>fr` | Normal | `:Telescope oldfiles` | Find recently opened files |
+| `<leader>/` | Normal | `:Telescope live_grep` | Search for string in current directory |
+| `<leader>fc` | Normal | `:Telescope grep_string` | Find string under cursor in current directory |
+| `<leader>ft` | Normal | `:TodoTelescope` | Find TODO comments |
+| `<leader>fk` | Normal | `:Telescope keymaps` | Browse all keymaps |
+
+#### Telescope insert mode mappings
+
+When inside a Telescope prompt:
+
+| Keymap | Action | Description |
+|--------|--------|-------------|
+| `<C-k>` | Move selection previous | Navigate up in results |
+| `<C-j>` | Move selection next | Navigate down in results |
+| `<C-q>` | Send to quickfix list | Send selected items to quickfix and open |
+
+<Tip>
+Use `<leader><leader>` (Space twice) for the fastest file navigation.
+</Tip>
+
+### Harpoon (file navigation)
+
+Defined in `lua/leyland/plugins/harpoon.lua`:
+
+| Keymap | Mode | Action | Description |
+|--------|------|--------|-------------|
+| `<leader>H` | Normal | Add file to Harpoon | Mark current file in Harpoon list |
+| `<leader>h` | Normal | Toggle Harpoon menu | Open/close Harpoon quick menu |
+| `<leader>1` through `<leader>9` | Normal | Select Harpoon file | Jump to file at position 1-9 |
+
+```lua
+-- Example: Mark file and jump to it
+-- <leader>H to mark current file
+-- <leader>1 to jump back to it from anywhere
+```
+
+<Info>
+Harpoon is perfect for quickly navigating between frequently edited files. Mark up to 9 files and jump between them instantly.
+</Info>
+
+### Nvim-tree (file explorer)
+
+Defined in `lua/leyland/plugins/nvim-tree.lua`:
+
+| Keymap | Mode | Action | Description |
+|--------|------|--------|-------------|
+| `<leader>e` | Normal | `:NvimTreeFindFileToggle` | Toggle file explorer at current file |
+
+#### Nvim-tree buffer mappings
+
+When inside the nvim-tree buffer:
+
+| Keymap | Action | Description |
+|--------|--------|-------------|
+| `l` | Open | Open file or expand directory |
+| `h` | Close directory | Collapse directory or go to parent |
+
+```lua
+vim.keymap.set("n", "l", api.node.open.edit, opts("Open"))
+vim.keymap.set("n", "h", api.node.navigate.parent_close, opts("Close Directory"))
+```
+
+<Note>
+Nvim-tree opens on the right side of the screen by default. Use `h` and `l` for intuitive navigation (vim-style).
+</Note>
+
+### Neogit (Git interface)
+
+Defined in `lua/leyland/plugins/neogit.lua`:
+
+| Keymap | Mode | Action | Description |
+|--------|------|--------|-------------|
+| `<leader>gg` | Normal | Open Neogit floating | Open Neogit in floating window |
+
+### Trouble (diagnostics)
+
+Defined in `lua/leyland/plugins/trouble.lua`:
+
+| Keymap | Mode | Action | Description |
+|--------|------|--------|-------------|
+| `<leader>xx` | Normal | `:Trouble diagnostics toggle` | Toggle diagnostics panel |
+
+### Flash (motion)
+
+Defined in `lua/leyland/plugins/flash.lua`:
+
+| Keymap | Mode | Action | Description |
+|--------|------|--------|-------------|
+| `s` | Normal, Visual, Operator | Flash jump | Jump to any visible location |
+| `S` | Normal, Visual, Operator | Flash treesitter | Jump using treesitter nodes |
+| `r` | Operator | Remote flash | Operate on remote location |
+| `R` | Operator, Visual | Treesitter search | Search using treesitter |
+| `<C-s>` | Command | Toggle flash search | Toggle flash in command mode |
+| `<C-space>` | Normal, Visual, Operator | Incremental selection | Select treesitter nodes incrementally |
+
+<Accordion title="Flash motion keymaps explained">
+  **Flash** enhances Neovim's motion capabilities:
+  
+  - Press `s` followed by characters to see jump labels appear
+  - Press `S` to jump to treesitter nodes (functions, classes, etc.)
+  - Use `<C-space>` to incrementally select expanding treesitter regions
+  - In flash mode, `;` goes to next match and `,` goes to previous
+</Accordion>
+
+## Discovering keymaps
+
+You can browse all available keymaps interactively:
+
+```lua
+-- Press <leader>fk to open Telescope keymaps
+```
+
+This opens a searchable list of all configured keybindings.

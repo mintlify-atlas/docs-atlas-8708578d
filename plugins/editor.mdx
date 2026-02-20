@@ -1,0 +1,188 @@
+---
+title: Editor Plugins
+description: Enhanced editing experience with autopairs, smart navigation, syntax highlighting, and formatting
+---
+
+These plugins enhance your core editing experience in Neovim.
+
+## nvim-autopairs
+
+Automatically insert matching pairs of brackets, quotes, and other characters.
+
+### Features
+
+- Treesitter integration for intelligent pair insertion
+- Context-aware pairing (respects strings and comments)
+- Integration with nvim-cmp for automatic bracket completion
+
+### Configuration
+
+```lua
+autopairs.setup({
+  check_ts = true, -- enable treesitter
+  ts_config = {
+    lua = { "string" }, -- don't add pairs in lua string treesitter nodes
+    javascript = { "template_string" }, -- don't add pairs in javascript template_string
+    java = false, -- don't check treesitter on java
+  },
+})
+```
+
+<Note>
+  nvim-autopairs automatically integrates with nvim-cmp to handle bracket completion after function names.
+</Note>
+
+## flash.nvim
+
+Lightning-fast motion plugin for jumping to any location on screen.
+
+### Keybindings
+
+| Key | Mode | Action |
+|-----|------|--------|
+| `s` | Normal, Visual, Operator | Jump to any visible location |
+| `S` | Normal, Visual, Operator | Jump using Treesitter nodes |
+| `r` | Operator | Remote flash (operate on distant text) |
+| `R` | Operator, Visual | Treesitter search |
+| `<C-s>` | Command | Toggle Flash Search |
+| `<C-space>` | Normal, Visual, Operator | Treesitter incremental selection |
+
+### Character Motion Enhancement
+
+Flash enhances the default `f`, `F`, `t`, `T` motions:
+
+```lua
+char_actions = function(motion)
+  return {
+    [";"] = "next",
+    [","] = "prev",
+  }
+end
+```
+
+After using `f` to jump to a character, press `;` to jump to the next occurrence or `,` for the previous.
+
+### Workflow Example
+
+<Steps>
+  <Step title="Activate Flash">
+    Press `s` in normal mode to activate Flash
+  </Step>
+  
+  <Step title="Type search">
+    Start typing the location you want to jump to
+  </Step>
+  
+  <Step title="Jump">
+    Press the highlighted label character to jump instantly
+  </Step>
+</Steps>
+
+## nvim-treesitter
+
+Provides advanced syntax highlighting and code understanding through incremental parsing.
+
+### Installed Parsers
+
+```lua
+ensure_installed = {
+  "json",
+  "javascript",
+  "typescript",
+  "tsx",
+  "yaml",
+  "html",
+  "css",
+  "prisma",
+  "markdown",
+  "markdown_inline",
+  "svelte",
+  "graphql",
+  "bash",
+  "lua",
+  "vim",
+  "dockerfile",
+  "gitignore",
+  "query",
+  "vimdoc",
+  "c",
+}
+```
+
+### Special Configuration
+
+Bash parser is registered for Zsh files:
+
+```lua
+vim.treesitter.language.register("bash", "zsh")
+```
+
+<Note>
+  Treesitter parsers are automatically compiled on installation using `:TSUpdate`.
+</Note>
+
+## conform.nvim
+
+Modern formatting plugin with format-on-save support.
+
+### Configured Formatters
+
+<Tabs>
+  <Tab title="Web Development">
+    **Prettier** for:
+    - JavaScript/TypeScript
+    - React (JSX/TSX)
+    - Svelte
+    - CSS/HTML
+    - JSON/YAML
+    - Markdown
+    - GraphQL
+    - Liquid templates
+  </Tab>
+  
+  <Tab title="Lua">
+    **stylua** - Opinionated Lua formatter
+  </Tab>
+  
+  <Tab title="Python">
+    **isort** + **black**
+    
+    Applied in order:
+    1. isort sorts imports
+    2. black formats code
+  </Tab>
+</Tabs>
+
+### Keybinding
+
+| Key | Mode | Action |
+|-----|------|--------|
+| `<leader>mp` | Normal, Visual | Format file or selected range |
+
+### Format on Save
+
+Automatic formatting is enabled on save:
+
+```lua
+format_on_save = {
+  lsp_fallback = true,
+  async = false,
+  timeout_ms = 3000,
+}
+```
+
+If no formatter is configured for a filetype, Conform will fall back to LSP formatting.
+
+### Manual Formatting
+
+```lua
+vim.keymap.set({ "n", "v" }, "<leader>mp", function()
+  conform.format({
+    lsp_fallback = true,
+    async = false,
+    timeout_ms = 1000,
+  })
+end)
+```
+
+You can format a visual selection by selecting text and pressing `<leader>mp`.

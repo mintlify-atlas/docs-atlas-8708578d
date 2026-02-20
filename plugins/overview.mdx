@@ -1,0 +1,113 @@
+---
+title: Plugin Overview
+description: Complete overview of nvim-luffy's plugin ecosystem powered by lazy.nvim
+---
+
+nvim-luffy uses [lazy.nvim](https://github.com/folke/lazy.nvim) as its plugin manager, providing fast startup times and lazy-loading capabilities.
+
+## Plugin Manager
+
+lazy.nvim is configured to automatically install and manage all plugins. Plugins are organized by functionality in separate configuration files under `lua/leyland/plugins/`.
+
+## Installed Plugins by Category
+
+<CardGroup cols={2}>
+  <Card title="Editor Enhancement" icon="pencil" href="/plugins/editor">
+    Autopairs, Flash navigation, Treesitter parsing, and Conform formatting
+  </Card>
+  
+  <Card title="Navigation" icon="compass" href="/plugins/navigation">
+    Telescope fuzzy finder, Harpoon file marks, nvim-tree explorer, and tmux integration
+  </Card>
+  
+  <Card title="Git Integration" icon="git-alt" href="/plugins/git">
+    Neogit for Git operations and Diffview for viewing diffs
+  </Card>
+  
+  <Card title="LSP & Language Support" icon="code" href="/plugins/lsp">
+    Full LSP setup with Mason, supporting 11 language servers
+  </Card>
+  
+  <Card title="Completion" icon="sparkles" href="/plugins/completion">
+    nvim-cmp with LuaSnip, buffer, path, and LSP completion sources
+  </Card>
+  
+  <Card title="UI & Appearance" icon="palette" href="/plugins/ui">
+    Alpha dashboard, 6 colorschemes, Snacks smooth scrolling, and Trouble diagnostics
+  </Card>
+</CardGroup>
+
+## Core Dependencies
+
+These plugins provide foundational functionality:
+
+- **plenary.nvim** - Lua utility functions used by many plugins
+- **nvim-web-devicons** - File icons throughout the UI
+- **vim-tmux-navigator** - Seamless navigation between tmux panes and Neovim splits
+
+## Complete Plugin List
+
+All plugins with their locked versions:
+
+```json
+{
+  "LuaSnip": "5a1e392",
+  "alpha-nvim": "a9d8fb7",
+  "bamboo.nvim": "1309bc8",
+  "catppuccin": "0a5de4d",
+  "cmp-buffer": "b74fab3",
+  "cmp-nvim-lsp": "cbc7b02",
+  "cmp-path": "c642487",
+  "cmp_luasnip": "98d9cb5",
+  "conform.nvim": "c2526f1",
+  "diffview.nvim": "4516612",
+  "flash.nvim": "fcea7ff",
+  "friendly-snippets": "6cd7280",
+  "harpoon": "87b1a35",
+  "lazydev.nvim": "5231c62",
+  "lspkind.nvim": "c7274c4",
+  "mason-lspconfig.nvim": "21c2a84",
+  "mason-tool-installer.nvim": "443f1ef",
+  "mason.nvim": "44d1e90",
+  "neogit": "9104991",
+  "nvim-autopairs": "59bce2e",
+  "nvim-cmp": "da88697",
+  "nvim-lsp-file-operations": "b9c795d",
+  "nvim-lspconfig": "44acfe8",
+  "nvim-tree.lua": "516f95e",
+  "nvim-treesitter": "42fc28b",
+  "onedark.nvim": "213c23a",
+  "rose-pine": "cf2a288",
+  "snacks.nvim": "fe7cfe9",
+  "telescope-fzf-native.nvim": "6fea601",
+  "telescope.nvim": "a0bbec2",
+  "todo-comments.nvim": "31e3c38",
+  "tokyonight.nvim": "5da1b76",
+  "trouble.nvim": "bd67efe",
+  "vim-tmux-navigator": "e41c431"
+}
+```
+
+<Note>
+  All plugin versions are locked in `lazy-lock.json` to ensure reproducible installations.
+</Note>
+
+## Managing Plugins
+
+Common lazy.nvim commands:
+
+- `:Lazy` - Open the lazy.nvim UI
+- `:Lazy update` - Update all plugins
+- `:Lazy sync` - Install missing plugins and clean removed ones
+- `:Lazy clean` - Remove unused plugins
+- `:Lazy profile` - Profile startup time
+
+## Plugin Organization
+
+Plugins are organized in separate files:
+
+- `init.lua` - Core dependencies
+- Individual plugin files (e.g., `telescope.lua`, `nvim-cmp.lua`)
+- `lsp/` directory - LSP-related configuration
+
+Each plugin file returns a table that lazy.nvim processes for installation and configuration.

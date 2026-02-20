@@ -1,0 +1,267 @@
+---
+title: Themes
+description: Customize nvim-luffy's appearance with different colorschemes
+---
+
+nvim-luffy comes with six pre-installed colorschemes. The default theme is **bamboo**, but you can easily switch to any of the available themes.
+
+## Available themes
+
+<CardGroup cols={2}>
+  <Card title="Bamboo" icon="bamboo">
+    A warm, nature-inspired theme with excellent contrast. Currently the default.
+  </Card>
+  
+  <Card title="Catppuccin" icon="palette">
+    A soothing pastel theme with multiple variants (mocha, macchiato, frappe, latte).
+  </Card>
+  
+  <Card title="Tokyo Night" icon="moon">
+    A clean, dark theme inspired by Tokyo's night lights.
+  </Card>
+  
+  <Card title="Modus Themes" icon="circle-half-stroke">
+    Highly accessible themes designed for comfortable long-term use.
+  </Card>
+  
+  <Card title="One Dark" icon="code">
+    The popular Atom editor theme, now in Neovim.
+  </Card>
+  
+  <Card title="Rose Pine" icon="leaf">
+    A natural, low-contrast theme with warm tones.
+  </Card>
+</CardGroup>
+
+## Switching themes
+
+The colorscheme is set in `lua/leyland/plugins/colorscheme.lua`. To change your theme:
+
+<Steps>
+  <Step title="Open the colorscheme file">
+    ```bash
+    nvim lua/leyland/plugins/colorscheme.lua
+    ```
+  </Step>
+
+  <Step title="Find the colorscheme line">
+    Look for this line in the `rose-pine` plugin config:
+
+    ```lua lua/leyland/plugins/colorscheme.lua
+    config = function()
+      -- Set your default theme here
+      vim.cmd.colorscheme("bamboo")
+    end,
+    ```
+  </Step>
+
+  <Step title="Change the theme name">
+    Replace `"bamboo"` with any of the available themes:
+
+    <Tabs>
+      <Tab title="Bamboo">
+        ```lua
+        vim.cmd.colorscheme("bamboo")
+        ```
+      </Tab>
+      
+      <Tab title="Catppuccin">
+        ```lua
+        vim.cmd.colorscheme("catppuccin")
+        -- Or specify a variant:
+        -- vim.cmd.colorscheme("catppuccin-mocha")
+        -- vim.cmd.colorscheme("catppuccin-macchiato")
+        -- vim.cmd.colorscheme("catppuccin-frappe")
+        -- vim.cmd.colorscheme("catppuccin-latte")
+        ```
+      </Tab>
+      
+      <Tab title="Tokyo Night">
+        ```lua
+        vim.cmd.colorscheme("tokyonight")
+        -- Or specify a variant:
+        -- vim.cmd.colorscheme("tokyonight-night")
+        -- vim.cmd.colorscheme("tokyonight-storm")
+        -- vim.cmd.colorscheme("tokyonight-day")
+        ```
+      </Tab>
+      
+      <Tab title="Modus">
+        ```lua
+        vim.cmd.colorscheme("modus")
+        -- Or specify a variant:
+        -- vim.cmd.colorscheme("modus_operandi")  -- Light theme
+        -- vim.cmd.colorscheme("modus_vivendi")   -- Dark theme
+        ```
+      </Tab>
+      
+      <Tab title="One Dark">
+        ```lua
+        vim.cmd.colorscheme("onedark")
+        ```
+      </Tab>
+      
+      <Tab title="Rose Pine">
+        ```lua
+        vim.cmd.colorscheme("rose-pine")
+        -- Or specify a variant:
+        -- vim.cmd.colorscheme("rose-pine-main")
+        -- vim.cmd.colorscheme("rose-pine-moon")
+        -- vim.cmd.colorscheme("rose-pine-dawn")
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Restart Neovim">
+    Close and reopen Neovim to see your new theme.
+
+    You can also reload your config without restarting:
+    ```
+    :source $MYVIMRC
+    ```
+  </Step>
+</Steps>
+
+## Current colorscheme configuration
+
+Here's the complete colorscheme file:
+
+```lua lua/leyland/plugins/colorscheme.lua
+return {
+  {
+    "catppuccin/nvim",
+    name = "catppuccin",
+    priority = 1000,
+  },
+  {
+    "folke/tokyonight.nvim",
+    priority = 1000,
+  },
+  {
+    "miikanissi/modus-themes.nvim",
+    priority = 1000,
+  },
+  {
+    "ribru17/bamboo.nvim",
+    lazy = false,
+    priority = 1000,
+  },
+  {
+    "navarasu/onedark.nvim",
+    priority = 1000,
+  },
+  {
+    "rose-pine/neovim",
+    name = "rose-pine",
+    priority = 1000,
+    config = function()
+      -- Set your default theme here
+      vim.cmd.colorscheme("bamboo")
+    end,
+  },
+}
+```
+
+<Note>
+  The `priority = 1000` ensures colorschemes load before other plugins. The colorscheme command is placed in the last plugin's `config` function to ensure all themes are loaded first.
+</Note>
+
+## Adding a new colorscheme
+
+To add a colorscheme that's not included:
+
+<Steps>
+  <Step title="Add the plugin to the colorscheme file">
+    Open `lua/leyland/plugins/colorscheme.lua` and add a new entry before the `rose-pine` plugin:
+
+    ```lua
+    {
+      "username/theme-name.nvim",
+      priority = 1000,
+    },
+    ```
+
+    For example, to add Nightfox:
+    ```lua
+    {
+      "EdenEast/nightfox.nvim",
+      priority = 1000,
+    },
+    ```
+  </Step>
+
+  <Step title="Update the colorscheme command">
+    Change the `vim.cmd.colorscheme()` line to use your new theme:
+
+    ```lua
+    config = function()
+      vim.cmd.colorscheme("nightfox")
+    end,
+    ```
+  </Step>
+
+  <Step title="Install the new theme">
+    Restart Neovim or run:
+    ```
+    :Lazy sync
+    ```
+  </Step>
+</Steps>
+
+## Customizing theme options
+
+Some themes allow customization. You can configure them by adding a `config` function to the plugin spec:
+
+```lua
+{
+  "navarasu/onedark.nvim",
+  priority = 1000,
+  config = function()
+    require("onedark").setup({
+      style = "deep",  -- Options: dark, darker, cool, deep, warm, warmer
+      transparent = false,
+      term_colors = true,
+      code_style = {
+        comments = "italic",
+        keywords = "bold",
+      },
+    })
+  end,
+},
+```
+
+<Tip>
+  Check each theme's GitHub repository for available configuration options. Most themes have extensive customization capabilities.
+</Tip>
+
+## Preview themes before switching
+
+You can temporarily try a theme without editing files:
+
+```
+:colorscheme catppuccin
+```
+
+This change is temporary and will revert when you restart Neovim.
+
+<Tip>
+  Use `:Telescope colorscheme` (if you have Telescope installed) to preview and switch between installed themes interactively.
+</Tip>
+
+## Troubleshooting
+
+<Warning>
+  If colors look wrong, ensure your terminal supports true color (24-bit color). Add this to your shell config:
+
+  ```bash
+  export TERM=xterm-256color
+  ```
+</Warning>
+
+If a theme isn't loading:
+
+1. Check that the plugin name is correct in `colorscheme.lua`
+2. Verify the colorscheme name matches the plugin's documentation
+3. Run `:Lazy sync` to ensure the plugin is installed
+4. Try `:Lazy log` to check for errors

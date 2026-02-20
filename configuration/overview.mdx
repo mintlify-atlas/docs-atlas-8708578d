@@ -1,0 +1,61 @@
+---
+title: Configuration overview
+description: Understanding the core configuration structure of nvim-luffy
+---
+
+## Structure
+
+Nvim-luffy's core configuration follows a modular architecture that separates concerns into distinct modules. The configuration is initialized through `lua/leyland/core/init.lua`, which loads three essential components:
+
+```lua
+require("leyland.core.options")
+require("leyland.core.keymaps")
+require("leyland.core.autocommands")
+```
+
+This structure ensures that:
+- Editor behavior is configured through options
+- Key bindings are centralized and discoverable
+- Automatic behaviors are isolated and maintainable
+
+## Philosophy
+
+Nvim-luffy adopts a minimalist approach to configuration:
+
+- **Explicit over implicit**: All settings are defined explicitly rather than relying on defaults
+- **Modular design**: Each configuration aspect lives in its own module for easy maintenance
+- **Performance-focused**: Swap files are disabled, and only essential features are enabled
+- **Sensible defaults**: Common workflows are optimized with thoughtful defaults
+
+## Configuration modules
+
+### Options
+
+The [options module](/configuration/options) configures Neovim's editor behavior, including:
+- Display settings (line numbers, statusline, winbar)
+- Indentation and formatting
+- Search behavior
+- Clipboard integration
+- Window splitting preferences
+- LSP logging levels
+
+### Keymaps
+
+The [keymaps module](/configuration/keymaps) defines all keyboard shortcuts with Space as the leader key. This includes:
+- Window and buffer management
+- Plugin-specific bindings for Telescope, Harpoon, and more
+- Navigation shortcuts
+
+### Autocommands
+
+The [autocommands module](/configuration/autocommands) sets up automatic behaviors that enhance your editing experience:
+- Highlight yanked text temporarily
+- Automatically clear search highlights when moving cursor
+
+## Customization
+
+You can modify any of these modules to fit your workflow. Each file is self-contained and well-commented, making it easy to understand what each configuration does.
+
+<Note>
+All core configuration files are located in `lua/leyland/core/`. Plugin-specific configurations are in `lua/leyland/plugins/`.
+</Note>

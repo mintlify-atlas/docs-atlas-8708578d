@@ -1,0 +1,96 @@
+---
+title: Introduction
+description: A modern Neovim configuration with LSP, fuzzy finding, and a One Piece theme
+---
+
+# Welcome to nvim-luffy
+
+nvim-luffy is a carefully crafted Neovim configuration that combines powerful development tools with a One Piece themed aesthetic. Whether you're setting sail on a new project or navigating through existing code, this configuration provides everything you need for a modern development experience.
+
+<img
+  src="https://github.com/user-attachments/assets/ef8b6a22-6597-4dea-8416-16f5f7e2ce91"
+  alt="nvim-luffy dashboard"
+/>
+
+## What you get
+
+When you open Neovim with nvim-luffy, you're greeted by a custom One Piece dashboard featuring Luffy in ASCII art and the inspiring quote: "Maybe the One Piece was the commits we made along the way." Beyond the theme, you get a fully configured development environment ready for production work.
+
+<CardGroup cols={2}>
+  <Card title="Get Started" icon="rocket" href="/installation">
+    Install nvim-luffy and set up your environment
+  </Card>
+  <Card title="Quick Tour" icon="compass" href="/quickstart">
+    Learn the essential keybindings in 5 minutes
+  </Card>
+  <Card title="LSP Configuration" icon="code" href="#lsp-support">
+    Explore language server support and autocompletion
+  </Card>
+  <Card title="Navigation" icon="map" href="#navigation-features">
+    Master Telescope, Harpoon, and file exploration
+  </Card>
+</CardGroup>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="LSP Support" icon="microchip">
+    Full language server protocol support with Mason for automatic LSP installation. Pre-configured for TypeScript, HTML, CSS, Tailwind, Svelte, Lua, Python, and more.
+  </Card>
+  <Card title="Fuzzy Finding" icon="magnifying-glass">
+    Lightning-fast file and text search with Telescope. Find files, grep through your project, and search recent files instantly.
+  </Card>
+  <Card title="Harpoon Navigation" icon="anchor">
+    Navigate between your most important files with Harpoon 2. Mark files and jump between them with numbered keybindings.
+  </Card>
+  <Card title="Git Integration" icon="code-branch">
+    Seamless git workflows with Neogit and Diffview. Stage, commit, and review changes without leaving your editor.
+  </Card>
+  <Card title="Smart Completion" icon="sparkles">
+    nvim-cmp provides intelligent autocompletion with LSP integration, snippets, and buffer-based suggestions.
+  </Card>
+  <Card title="File Explorer" icon="folder-tree">
+    nvim-tree offers a modern file explorer with git integration, placed on the right side for ergonomic access.
+  </Card>
+  <Card title="Syntax Highlighting" icon="paintbrush">
+    Treesitter-powered syntax highlighting and code understanding for 25+ languages including TypeScript, React, Lua, and more.
+  </Card>
+  <Card title="Custom Dashboard" icon="image">
+    Beautiful One Piece themed alpha-nvim dashboard that appears on startup with quick access to files and recent projects.
+  </Card>
+</CardGroup>
+
+## Philosophy
+
+nvim-luffy is built on the principle that your editor should be both powerful and enjoyable to use. Every plugin is chosen for a specific purpose, and keybindings are designed to be intuitive and memorable. The configuration uses the space key as the leader, making all custom commands easily accessible.
+
+<Info>
+The configuration is organized into logical modules under `lua/leyland/`, making it easy to understand and customize to your needs.
+</Info>
+
+## LSP support
+
+The configuration comes with pre-configured language servers for:
+
+- **JavaScript/TypeScript**: ts_ls with ESLint integration
+- **Web**: HTML, CSS, Tailwind CSS, Emmet
+- **Frameworks**: Svelte, GraphQL
+- **Lua**: lua_ls for Neovim configuration
+- **Python**: Pyright with Black and isort formatters
+- **Databases**: Prisma support
+
+Mason automatically installs and manages these language servers, along with formatters like Prettier and Stylua.
+
+## Navigation features
+
+nvim-luffy provides three complementary ways to navigate your codebase:
+
+1. **Telescope**: Fuzzy find files, search text, and browse recent files
+2. **Harpoon**: Mark and quickly jump between your most important files
+3. **nvim-tree**: Traditional file explorer with git status indicators
+
+Together, these tools ensure you can always get to the code you need, whether you know exactly where it is or need to search for it.
+
+## Ready to start?
+
+Head over to the [installation guide](/installation) to get nvim-luffy running on your system, or jump to the [quickstart](/quickstart) to see the essential keybindings and features.

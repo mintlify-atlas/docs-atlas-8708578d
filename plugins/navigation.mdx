@@ -1,0 +1,199 @@
+---
+title: Navigation Plugins
+description: Powerful navigation with Telescope fuzzy finder, Harpoon file marks, nvim-tree explorer, and tmux integration
+---
+
+Navigate your codebase efficiently with this suite of navigation tools.
+
+## telescope.nvim
+
+Highly extendable fuzzy finder over lists with FZF integration.
+
+### Keybindings
+
+| Key | Action | Description |
+|-----|--------|-------------|
+| `<leader><leader>` | Find files | Fuzzy find files in current working directory |
+| `<leader>fr` | Recent files | Fuzzy find recently opened files |
+| `<leader>/` | Live grep | Search for string across all files |
+| `<leader>fc` | Grep cursor word | Find string under cursor in cwd |
+| `<leader>ft` | Find todos | Search TODO comments using todo-comments |
+| `<leader>fk` | Find keymaps | Browse all configured keymaps |
+
+### Telescope UI Mappings
+
+While inside Telescope:
+
+| Key | Action |
+|-----|--------|
+| `<C-k>` | Move to previous result |
+| `<C-j>` | Move to next result |
+| `<C-q>` | Send selected to quickfix list |
+
+### Configuration Highlights
+
+```lua
+telescope.setup({
+  defaults = {
+    path_display = { "filename_first" },
+    mappings = {
+      i = {
+        ["<C-k>"] = actions.move_selection_previous,
+        ["<C-j>"] = actions.move_selection_next,
+        ["<C-q>"] = actions.send_selected_to_qflist + actions.open_qflist,
+      },
+    },
+  },
+  pickers = {
+    live_grep = {
+      path_display = { "truncate" },
+    },
+  },
+})
+```
+
+Telescope displays filenames first for easier scanning, and enables the native FZF extension for better performance.
+
+## harpoon (v2)
+
+Quickly navigate between frequently used files by marking them.
+
+### Keybindings
+
+| Key | Action |
+|-----|--------|
+| `<leader>H` | Add current file to Harpoon |
+| `<leader>h` | Toggle Harpoon quick menu |
+| `<leader>1` through `<leader>9` | Jump to file at position 1-9 |
+
+### Workflow
+
+<Steps>
+  <Step title="Mark important files">
+    Open a file and press `<leader>H` to add it to Harpoon
+  </Step>
+  
+  <Step title="View your marks">
+    Press `<leader>h` to see all marked files in the quick menu
+  </Step>
+  
+  <Step title="Jump instantly">
+    Press `<leader>1` through `<leader>9` to jump directly to marked files
+  </Step>
+</Steps>
+
+### Configuration
+
+```lua
+opts = {
+  menu = {
+    width = vim.api.nvim_win_get_width(0) - 4,
+  },
+  settings = {
+    save_on_toggle = true,
+  },
+}
+```
+
+Harpoon automatically saves marks when you toggle the menu, and uses dynamic window width for the quick menu.
+
+<Note>
+  Harpoon is perfect for navigating between 3-5 core files in a project. Use it alongside Telescope for comprehensive navigation.
+</Note>
+
+## nvim-tree.lua
+
+File explorer tree with git integration.
+
+### Keybinding
+
+| Key | Action |
+|-----|--------|
+| `<leader>e` | Toggle file explorer on current file |
+
+### Tree Navigation
+
+Custom mappings within nvim-tree:
+
+| Key | Action |
+|-----|--------|
+| `l` | Open file or expand directory |
+| `h` | Close directory (navigate to parent) |
+
+All other default nvim-tree mappings remain available.
+
+### Configuration
+
+```lua
+nvimtree.setup({
+  on_attach = on_attach,
+  view = {
+    width = 50,
+    relativenumber = true,
+    side = "right",
+  },
+  renderer = {
+    indent_markers = {
+      enable = true,
+    },
+    icons = {
+      glyphs = {
+        folder = {
+          arrow_closed = "",
+          arrow_open = "",
+        },
+      },
+    },
+  },
+  git = {
+    ignore = false,
+  },
+})
+```
+
+### Features
+
+- **Right-side panel** - Tree opens on the right at 50 characters wide
+- **Relative line numbers** - Easier navigation with counts
+- **Indent markers** - Visual guides for nested directories
+- **Git integration** - Shows git-ignored files (not hidden)
+- **Custom folder icons** - Clean arrow indicators
+
+<Accordion title="Common nvim-tree operations">
+  - `a` - Create new file or directory
+  - `d` - Delete file
+  - `r` - Rename file
+  - `x` - Cut file
+  - `c` - Copy file
+  - `p` - Paste file
+  - `y` - Copy filename to clipboard
+  - `gy` - Copy absolute path to clipboard
+  - `R` - Refresh tree
+  - `?` - Show help
+</Accordion>
+
+## vim-tmux-navigator
+
+Seamless navigation between tmux panes and Neovim splits.
+
+### Usage
+
+Use the same keybindings to navigate both tmux panes and Neovim splits:
+
+- `<C-h>` - Move left
+- `<C-j>` - Move down
+- `<C-k>` - Move up
+- `<C-l>` - Move right
+
+<Note>
+  This plugin requires matching tmux configuration. See the Configuration section for tmux setup.
+</Note>
+
+### Why This Matters
+
+Without vim-tmux-navigator, you'd need different keybindings for:
+- Moving between Neovim splits
+- Moving between tmux panes
+- Moving from Neovim into a tmux pane
+
+With it, one set of keybindings works everywhere.

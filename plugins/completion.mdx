@@ -1,0 +1,318 @@
+---
+title: Completion
+description: Intelligent autocompletion with nvim-cmp, LuaSnip snippets, and multiple completion sources
+---
+
+nvim-cmp provides a powerful completion engine with multiple sources and snippet support.
+
+## Overview
+
+The completion system consists of:
+
+- **nvim-cmp** - Completion engine
+- **LuaSnip** - Snippet engine
+- **cmp-nvim-lsp** - LSP completion source
+- **cmp-buffer** - Buffer text completion
+- **cmp-path** - File path completion
+- **cmp_luasnip** - Snippet completion
+- **friendly-snippets** - Preconfigured snippet collection
+- **lspkind.nvim** - VS Code-like pictograms
+
+## Keybindings
+
+### In Completion Menu
+
+| Key | Action |
+|-----|--------|
+| `<C-k>` | Select previous suggestion |
+| `<C-j>` | Select next suggestion |
+| `<C-b>` | Scroll documentation up |
+| `<C-f>` | Scroll documentation down |
+| `<C-Space>` | Trigger completion manually |
+| `<C-e>` | Close completion menu |
+| `<CR>` | Confirm selection |
+| `<Tab>` | Next item or expand/jump snippet |
+
+### Tab Behavior
+
+The `<Tab>` key has intelligent behavior:
+
+```lua
+["<Tab>"] = cmp.mapping(function(fallback)
+  if cmp.visible() then
+    cmp.select_next_item()
+  elseif luasnip.expand_or_jumpable() then
+    luasnip.expand_or_jump()
+  else
+    fallback()
+  end
+end, { "i", "s" })
+```
+
+1. If completion menu is visible: select next item
+2. If in a snippet: expand or jump to next placeholder
+3. Otherwise: insert a tab character
+
+## Completion Sources
+
+Sources are prioritized in this order:
+
+```lua
+sources = cmp.config.sources({
+  { name = "nvim_lsp" },
+  { name = "luasnip" },
+  { name = "buffer" },
+  { name = "path" },
+})
+```
+
+<Tabs>
+  <Tab title="nvim_lsp">
+    **LSP Completion**
+    
+    Provides:
+    - Function signatures
+    - Method completions
+    - Variable names
+    - Type information
+    - Import suggestions
+    
+    Priority: Highest
+  </Tab>
+  
+  <Tab title="luasnip">
+    **Snippet Completion**
+    
+    Provides:
+    - Code templates
+    - Common patterns
+    - Language-specific snippets
+    
+    Source: friendly-snippets collection
+  </Tab>
+  
+  <Tab title="buffer">
+    **Buffer Text Completion**
+    
+    Provides:
+    - Words from current buffer
+    - Variable names you've typed
+    - Function names in file
+    
+    Useful when LSP isn't available
+  </Tab>
+  
+  <Tab title="path">
+    **File Path Completion**
+    
+    Provides:
+    - File paths
+    - Directory names
+    - Relative/absolute paths
+    
+    Triggers on: `/`, `./`, `../`
+  </Tab>
+</Tabs>
+
+## Configuration
+
+### Full Setup
+
+```lua
+return {
+  "hrsh7th/nvim-cmp",
+  event = "InsertEnter",
+  dependencies = {
+    "hrsh7th/cmp-buffer",
+    "hrsh7th/cmp-path",
+    {
+      "L3MON4D3/LuaSnip",
+      version = "v2.*",
+      build = "make install_jsregexp",
+    },
+    "saadparwaiz1/cmp_luasnip",
+    "rafamadriz/friendly-snippets",
+    "onsails/lspkind.nvim",
+  },
+  config = function()
+    local cmp = require("cmp")
+    local luasnip = require("luasnip")
+    local lspkind = require("lspkind")
+    
+    require("luasnip.loaders.from_vscode").lazy_load()
+    
+    cmp.setup({
+      snippet = {
+        expand = function(args)
+          luasnip.lsp_expand(args.body)
+        end,
+      },
+      mapping = cmp.mapping.preset.insert({
+        ["<C-k>"] = cmp.mapping.select_prev_item(),
+        ["<C-j>"] = cmp.mapping.select_next_item(),
+        ["<C-b>"] = cmp.mapping.scroll_docs(-4),
+        ["<C-f>"] = cmp.mapping.scroll_docs(4),
+        ["<C-Space>"] = cmp.mapping.complete(),
+        ["<C-e>"] = cmp.mapping.abort(),
+        ["<CR>"] = cmp.mapping.confirm({ select = false }),
+        ["<Tab>"] = cmp.mapping(function(fallback)
+          if cmp.visible() then
+            cmp.select_next_item()
+          elseif luasnip.expand_or_jumpable() then
+            luasnip.expand_or_jump()
+          else
+            fallback()
+          end
+        end, { "i", "s" }),
+      }),
+      sources = cmp.config.sources({
+        { name = "nvim_lsp" },
+        { name = "luasnip" },
+        { name = "buffer" },
+        { name = "path" },
+      }),
+      formatting = {
+        format = lspkind.cmp_format({
+          maxwidth = 50,
+          ellipsis_char = "...",
+        }),
+      },
+    })
+  end,
+}
+```
+
+## LuaSnip Snippets
+
+Snippets are loaded from the friendly-snippets collection:
+
+```lua
+require("luasnip.loaders.from_vscode").lazy_load()
+```
+
+### Using Snippets
+
+<Steps>
+  <Step title="Start typing">
+    Type a snippet trigger (e.g., `func` in JavaScript)
+  </Step>
+  
+  <Step title="Select snippet">
+    Completion menu shows the snippet with a snippet icon
+  </Step>
+  
+  <Step title="Expand">
+    Press `<CR>` or `<Tab>` to expand the snippet
+  </Step>
+  
+  <Step title="Navigate placeholders">
+    Press `<Tab>` to jump to next placeholder, fill it in
+  </Step>
+  
+  <Step title="Complete">
+    Continue pressing `<Tab>` until all placeholders are filled
+  </Step>
+</Steps>
+
+### Example Snippets
+
+<Accordion title="JavaScript/TypeScript">
+  - `func` → function declaration
+  - `af` → arrow function
+  - `imp` → import statement
+  - `exp` → export statement
+  - `clg` → console.log
+  - `try` → try/catch block
+  - `foreach` → forEach loop
+</Accordion>
+
+<Accordion title="Python">
+  - `def` → function definition
+  - `class` → class definition
+  - `if` → if statement
+  - `for` → for loop
+  - `while` → while loop
+  - `try` → try/except block
+</Accordion>
+
+<Accordion title="Lua">
+  - `func` → function definition
+  - `local` → local variable
+  - `req` → require statement
+  - `for` → for loop
+  - `if` → if statement
+</Accordion>
+
+## lspkind.nvim Icons
+
+Provides VS Code-like pictograms in the completion menu:
+
+```lua
+formatting = {
+  format = lspkind.cmp_format({
+    maxwidth = 50,
+    ellipsis_char = "...",
+  }),
+}
+```
+
+Each completion item shows an icon indicating its type:
+- 󰊕 Function
+- 󰜢 Variable
+- 󰅩 Class
+- 󰌗 Method
+- 󰏗 Module
+- 󰀬 Snippet
+- 󰉿 Text
+
+## Integration with nvim-autopairs
+
+Completion works seamlessly with autopairs:
+
+```lua
+local cmp_autopairs = require("nvim-autopairs.completion.cmp")
+local cmp = require("cmp")
+
+cmp.event:on("confirm_done", cmp_autopairs.on_confirm_done())
+```
+
+When you complete a function name, autopairs automatically adds `()` and places your cursor inside.
+
+## Workflow Example
+
+<Steps>
+  <Step title="Start typing">
+    Begin typing in insert mode: `consol`
+  </Step>
+  
+  <Step title="See suggestions">
+    Completion menu appears automatically showing:
+    - `console.log` (from LSP)
+    - `console.error` (from LSP)
+    - `console` (from buffer)
+  </Step>
+  
+  <Step title="Navigate">
+    Press `<C-j>` to move down or `<C-k>` to move up
+  </Step>
+  
+  <Step title="View docs">
+    If available, documentation appears in a floating window
+  </Step>
+  
+  <Step title="Confirm">
+    Press `<CR>` to select, or keep typing to filter further
+  </Step>
+</Steps>
+
+<Note>
+  The completion menu appears automatically as you type. Press `<C-Space>` to manually trigger it if needed.
+</Note>
+
+## Tips
+
+- **Narrow results** - Keep typing to filter completion items
+- **Manual trigger** - Use `<C-Space>` if completion doesn't appear
+- **Close menu** - Press `<C-e>` to dismiss without selecting
+- **Tab completion** - Press `<Tab>` repeatedly to cycle through items
+- **Documentation** - Use `<C-f>`/`<C-b>` to scroll long documentation

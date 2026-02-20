@@ -1,0 +1,202 @@
+---
+title: Git Integration
+description: Powerful git workflows with Neogit and detailed diff viewing with Diffview
+---
+
+Manage your git repositories directly from Neovim with these integrated tools.
+
+## neogit
+
+Magit-inspired git interface for Neovim, providing a comprehensive git porcelain.
+
+### Opening Neogit
+
+| Key | Action |
+|-----|--------|
+| `<leader>gg` | Open Neogit in floating window |
+
+### Features
+
+- **Floating window interface** - Clean, distraction-free git operations
+- **Stage/unstage hunks** - Fine-grained control over commits
+- **Interactive rebasing** - Modify commit history safely
+- **Commit creation** - Write commits with syntax highlighting
+- **Branch management** - Create, checkout, and delete branches
+- **Push/pull operations** - Sync with remotes
+
+### Configuration
+
+```lua
+return {
+  "NeogitOrg/neogit",
+  lazy = true,
+  dependencies = {
+    "nvim-lua/plenary.nvim", -- required
+    "sindrets/diffview.nvim", -- optional - Diff integration
+    "nvim-telescope/telescope.nvim", -- optional
+  },
+  cmd = "Neogit",
+  keys = {
+    {
+      "<leader>gg",
+      function()
+        require("neogit").open({ kind = "floating" })
+      end,
+      desc = "Neogit (floating)",
+    },
+  },
+}
+```
+
+Neogit is lazy-loaded and only activates when you press `<leader>gg`, keeping startup time minimal.
+
+### Workflow Example
+
+<Steps>
+  <Step title="Open Neogit">
+    Press `<leader>gg` to open the Neogit status buffer
+  </Step>
+  
+  <Step title="Stage changes">
+    Navigate to unstaged files and press `s` to stage, or `S` to stage all
+  </Step>
+  
+  <Step title="Review diff">
+    Press `=` on a file to view its diff inline, or use Diffview integration
+  </Step>
+  
+  <Step title="Commit">
+    Press `c` then `c` to create a commit, write your message, and save
+  </Step>
+  
+  <Step title="Push">
+    Press `P` then `p` to push to origin
+  </Step>
+</Steps>
+
+<Accordion title="Common Neogit keybindings">
+  Inside the Neogit buffer:
+  
+  **Staging**
+  - `s` - Stage/unstage file or hunk under cursor
+  - `S` - Stage all unstaged changes
+  - `u` - Unstage staged changes
+  - `U` - Unstage all staged changes
+  
+  **Commits**
+  - `c` - Commit menu (then `c` for commit)
+  - `a` - Commit amend
+  
+  **Branches**
+  - `b` - Branch menu
+  - `l` - Log menu
+  
+  **Pushing/Pulling**
+  - `P` - Push menu
+  - `F` - Pull menu
+  
+  **Viewing**
+  - `=` - Toggle diff for file under cursor
+  - `<Tab>` - Toggle section fold
+  - `<CR>` - Open file under cursor
+  
+  **Other**
+  - `?` - Show help
+  - `q` - Close Neogit
+  - `r` - Refresh status
+</Accordion>
+
+## diffview.nvim
+
+Single tabpage interface for reviewing git diffs and file history.
+
+### Keybindings
+
+| Key | Action | Description |
+|-----|--------|-------------|
+| `<leader>dd` | Open diff view | Compare working directory changes |
+| `<leader>df` | Close diff view | Exit diff view |
+| `<leader>ds` | Open branch diff | Compare current branch to origin/main |
+
+### Comparing Branches
+
+The `<leader>ds` keybinding opens a diff between your current branch and `origin/main`:
+
+```lua
+{ "<leader>ds", "<cmd>:DiffviewOpen origin/main...HEAD<cr>", desc = "Open branch diff view" }
+```
+
+This shows all changes in your current branch that aren't in `origin/main`, perfect for reviewing before creating a pull request.
+
+### Features
+
+- **Side-by-side diff** - Clear visual comparison
+- **File panel** - Navigate between changed files
+- **Conflict resolution** - Three-way merge conflicts
+- **Commit history** - Browse git log with diffs
+
+### Workflow for PR Review
+
+<Steps>
+  <Step title="Check out PR branch">
+    ```bash
+    git checkout feature-branch
+    ```
+  </Step>
+  
+  <Step title="Open branch diff">
+    Press `<leader>ds` to see all changes compared to main
+  </Step>
+  
+  <Step title="Review files">
+    Navigate through the file panel, reviewing each change
+  </Step>
+  
+  <Step title="Close when done">
+    Press `<leader>df` to close the diff view
+  </Step>
+</Steps>
+
+### Diff View Navigation
+
+Inside Diffview:
+
+| Key | Action |
+|-----|--------|
+| `]c` | Jump to next change |
+| `[c` | Jump to previous change |
+| `<Tab>` | Switch between diff panels |
+| `g?` | Show help |
+
+## Git Workflow with nvim-luffy
+
+Here's how Neogit and Diffview work together:
+
+<Tabs>
+  <Tab title="Making Changes">
+    1. Make code changes in your editor
+    2. Press `<leader>gg` to open Neogit
+    3. Review changes, stage files with `s`
+    4. Press `cc` to commit
+    5. Press `Pp` to push
+  </Tab>
+  
+  <Tab title="Reviewing Changes">
+    1. Press `<leader>dd` to see working directory changes in detail
+    2. Navigate between files in the file panel
+    3. Review diffs side-by-side
+    4. Press `<leader>df` when done
+  </Tab>
+  
+  <Tab title="Before PR">
+    1. Checkout your feature branch
+    2. Press `<leader>ds` to compare with origin/main
+    3. Review all changes you're about to submit
+    4. Make final adjustments if needed
+    5. Create PR with confidence
+  </Tab>
+</Tabs>
+
+<Note>
+  Neogit and Diffview are separate but complementary. Use Neogit for git operations and Diffview for detailed diff inspection.
+</Note>

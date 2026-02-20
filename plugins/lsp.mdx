@@ -1,0 +1,285 @@
+---
+title: LSP Configuration
+description: Language Server Protocol setup with Mason for automatic installation and management of 11 language servers
+---
+
+Complete LSP setup providing intelligent code completion, diagnostics, and navigation.
+
+## Overview
+
+The LSP configuration uses several plugins working together:
+
+- **nvim-lspconfig** - Quickstart configs for language servers
+- **mason.nvim** - Package manager for LSP servers, formatters, and linters
+- **mason-lspconfig.nvim** - Bridge between mason and lspconfig
+- **mason-tool-installer.nvim** - Automatically install formatters and linters
+- **cmp-nvim-lsp** - LSP completion source for nvim-cmp
+- **lazydev.nvim** - Enhanced Lua development for Neovim config
+
+## Installed Language Servers
+
+Mason automatically installs these language servers:
+
+<CardGroup cols={2}>
+  <Card title="JavaScript/TypeScript" icon="js">
+    **ts_ls** - TypeScript language server
+    
+    Supports JavaScript, TypeScript, JSX, and TSX
+  </Card>
+  
+  <Card title="Web Technologies" icon="globe">
+    **html** - HTML language server
+    
+    **cssls** - CSS language server
+    
+    **tailwindcss** - Tailwind CSS IntelliSense
+    
+    **emmet_ls** - Emmet abbreviation expansion
+  </Card>
+  
+  <Card title="Frontend Frameworks" icon="react">
+    **svelte** - Svelte language server
+  </Card>
+  
+  <Card title="Backend & APIs" icon="server">
+    **graphql** - GraphQL language server
+    
+    **prismals** - Prisma schema language server
+  </Card>
+  
+  <Card title="Lua Development" icon="code">
+    **lua_ls** - Lua language server
+    
+    Enhanced with lazydev.nvim for Neovim API support
+  </Card>
+  
+  <Card title="Python" icon="python">
+    **pyright** - Python type checker and language server
+  </Card>
+  
+  <Card title="Linting" icon="check">
+    **eslint** - JavaScript/TypeScript linter integration
+  </Card>
+</CardGroup>
+
+## Configuration
+
+### mason-lspconfig.nvim
+
+```lua
+return {
+  "williamboman/mason-lspconfig.nvim",
+  opts = {
+    ensure_installed = {
+      "ts_ls",
+      "html",
+      "cssls",
+      "tailwindcss",
+      "svelte",
+      "lua_ls",
+      "graphql",
+      "emmet_ls",
+      "prismals",
+      "pyright",
+      "eslint",
+    },
+  },
+  dependencies = {
+    {
+      "williamboman/mason.nvim",
+      opts = {
+        ui = {
+          icons = {
+            package_installed = "✓",
+            package_pending = "➜",
+            package_uninstalled = "✗",
+          },
+        },
+      },
+    },
+    "neovim/nvim-lspconfig",
+  },
+}
+```
+
+### mason-tool-installer.nvim
+
+Automatically installs formatters and linters:
+
+```lua
+{
+  "WhoIsSethDaniel/mason-tool-installer.nvim",
+  opts = {
+    ensure_installed = {
+      "prettier", -- prettier formatter
+      "stylua", -- lua formatter
+      "isort", -- python formatter
+      "black", -- python formatter
+      "pylint",
+      "eslint_d",
+    },
+  },
+  dependencies = {
+    "williamboman/mason.nvim",
+  },
+}
+```
+
+### LSP Capabilities
+
+Integration with nvim-cmp for completion:
+
+```lua
+return {
+  "hrsh7th/cmp-nvim-lsp",
+  event = { "BufReadPre", "BufNewFile" },
+  dependencies = {
+    { "antosha417/nvim-lsp-file-operations", config = true },
+    { "folke/lazydev.nvim", opts = {} },
+  },
+  config = function()
+    local cmp_nvim_lsp = require("cmp_nvim_lsp")
+    local capabilities = cmp_nvim_lsp.default_capabilities()
+    
+    vim.lsp.config("*", {
+      capabilities = capabilities,
+    })
+  end,
+}
+```
+
+This configures all LSP servers with enhanced completion capabilities from nvim-cmp.
+
+## Additional Features
+
+### lazydev.nvim
+
+Provides proper Lua development setup for Neovim configuration:
+
+- Neovim API completion
+- vim.* function signatures
+- Plugin API documentation
+- Type checking for Neovim Lua
+
+### nvim-lsp-file-operations
+
+Automatically updates imports when you rename or move files through nvim-tree.
+
+## LSP Commands
+
+<Note>
+  LSP keybindings are configured separately in your keymaps. Common ones include:
+  - `gd` - Go to definition
+  - `gr` - Show references
+  - `K` - Hover documentation
+  - `<leader>ca` - Code actions
+  - `<leader>rn` - Rename symbol
+</Note>
+
+## Managing LSP Servers
+
+### Mason UI
+
+Open the Mason interface:
+
+```vim
+:Mason
+```
+
+Inside Mason:
+- Press `i` to install a package
+- Press `X` to uninstall
+- Press `u` to update
+- Press `/` to filter packages
+
+### Check LSP Status
+
+View active language servers:
+
+```vim
+:LspInfo
+```
+
+This shows:
+- Connected language servers for current buffer
+- Server capabilities
+- LSP log file location
+
+### Troubleshooting
+
+If a language server isn't working:
+
+<Steps>
+  <Step title="Check installation">
+    Run `:Mason` and verify the server is installed
+  </Step>
+  
+  <Step title="Check LSP status">
+    Run `:LspInfo` in a file of that type
+  </Step>
+  
+  <Step title="Check logs">
+    Run `:LspLog` to see error messages
+  </Step>
+  
+  <Step title="Restart LSP">
+    Run `:LspRestart` to restart language servers
+  </Step>
+</Steps>
+
+## Language-Specific Notes
+
+<Tabs>
+  <Tab title="TypeScript/JavaScript">
+    **Server:** ts_ls
+    
+    **Linter:** eslint (via eslint_d for speed)
+    
+    **Formatter:** prettier (via conform.nvim)
+    
+    Supports:
+    - Auto-imports
+    - Rename refactoring
+    - Organize imports
+    - Type checking
+  </Tab>
+  
+  <Tab title="Python">
+    **Server:** pyright
+    
+    **Linter:** pylint
+    
+    **Formatters:** isort + black
+    
+    Supports:
+    - Type inference
+    - Auto-completion
+    - Import organization (isort)
+    - Code formatting (black)
+  </Tab>
+  
+  <Tab title="Lua">
+    **Server:** lua_ls
+    
+    **Formatter:** stylua
+    
+    **Enhancement:** lazydev.nvim
+    
+    Special features for Neovim config:
+    - vim.* API completion
+    - Plugin API awareness
+    - Neovim-specific type checking
+  </Tab>
+  
+  <Tab title="Web (HTML/CSS)">
+    **Servers:** html, cssls, tailwindcss, emmet_ls
+    
+    **Formatter:** prettier
+    
+    Features:
+    - Tailwind class completion
+    - Emmet abbreviations
+    - CSS property completion
+    - HTML tag completion
+  </Tab>
+</Tabs>
